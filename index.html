@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Jungle — Game setup</title>
+    <link rel="stylesheet" href="css/setup.css?v=2" />
+    <link rel="stylesheet" href="css/style.css?v=15" />
+  </head>
+  <body>
+    <div id="setup-screen" class="setup-screen">
+      <div class="setup-card" id="main-setup-card">
+        <h1 class="setup-title">Game setup</h1>
+
+        <div class="setup-variant">
+          <img
+            class="setup-variant-icon"
+            src="assets/jungle-emblem.png"
+            width="44"
+            height="44"
+            alt=""
+            decoding="async"
+          />
+          <div class="setup-variant-text">
+            <span class="setup-variant-name">Jungle</span>
+            <span class="setup-variant-desc"
+              >Dou Shou Qi · standard animal-chess rules</span
+            >
+          </div>
+        </div>
+
+        <div class="setup-section" id="play-mode-section">
+          <h2 class="setup-section-title">Play mode</h2>
+          <div class="setup-tabs play-mode-tabs" role="tablist" aria-label="Play mode">
+            <button type="button" class="setup-tab is-active" data-setup-mode="pvp">
+              Two humans
+            </button>
+            <button type="button" class="setup-tab" data-setup-mode="pvc">
+              vs Computer
+            </button>
+            <button type="button" class="setup-tab" data-setup-mode="ava">
+              Agent vs agent
+            </button>
+            <button type="button" class="setup-tab" data-setup-mode="online">
+              Online
+            </button>
+          </div>
+        </div>
+
+        <div id="online-setup-panel" class="setup-section is-hidden">
+          <h2 class="setup-section-title">Play online</h2>
+          <p class="setup-hint">
+            Run the FastAPI server from <code>server/</code> (see
+            <code>server/README.md</code>), enter its URL, then create a room or join with a code.
+          </p>
+          <div class="setup-field">
+            <label for="online-api-base">API base URL</label>
+            <input
+              type="url"
+              id="online-api-base"
+              class="setup-text-input"
+              value="http://127.0.0.1:8000"
+              autocomplete="off"
+            />
+          </div>
+          <div class="setup-field online-lobby-row">
+            <button type="button" id="btn-online-create" class="preset">
+              Create room
+            </button>
+            <input
+              type="text"
+              id="online-join-code"
+              placeholder="Room name/code"
+              maxlength="16"
+              class="setup-text-input online-join-input"
+              autocomplete="off"
+            />
+            <button type="button" id="btn-online-join" class="preset">Join</button>
+          </div>
+          <p id="online-status" class="setup-hint" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="setup-tabs clock-tabs" role="tablist" aria-label="Time control">
+          <button type="button" class="setup-tab is-active" data-mode="realtime">
+            Real time
+          </button>
+          <button type="button" class="setup-tab" data-mode="unlimited">
+            Unlimited
+          </button>
+        </div>
+
+        <div id="setup-realtime-panel" class="setup-panel">
+          <div class="setup-field">
+            <label for="clock-min">Minutes per side</label>
+            <div class="setup-slider-row">
+              <input type="range" id="clock-min" min="1" max="30" value="5" />
+              <span id="clock-min-val" class="setup-num">5</span>
+            </div>
+          </div>
+          <div class="setup-field">
+            <label for="clock-inc">Increment (seconds)</label>
+            <div class="setup-slider-row">
+              <input type="range" id="clock-inc" min="0" max="30" value="3" />
+              <span id="clock-inc-val" class="setup-num">3</span>
+            </div>
+          </div>
+          <div class="setup-presets">
+            <button type="button" class="preset" data-m="1" data-i="0">
+              1+0
+            </button>
+            <button type="button" class="preset" data-m="3" data-i="2">
+              3+2
+            </button>
+            <button type="button" class="preset is-active" data-m="5" data-i="3">
+              5+3
+            </button>
+            <button type="button" class="preset" data-m="10" data-i="5">
+              10+5
+            </button>
+            <button type="button" class="preset" data-m="15" data-i="10">
+              15+10
+            </button>
+          </div>
+        </div>
+
+        <div id="setup-unlimited-panel" class="setup-panel is-hidden">
+          <p class="setup-hint">No clock - take as long as you need.</p>
+        </div>
+
+        <div class="setup-section" id="pvc-agent-wrap">
+          <h2 class="setup-section-title">Computer</h2>
+          <div
+            class="agent-bar"
+            id="pvc-agent-bar"
+            role="group"
+            aria-label="Computer engine when you play against the device"
+          >
+            <button type="button" class="agent-seg is-active" data-agent="human">
+              Human
+            </button>
+            <button type="button" class="agent-seg" data-agent="greedy">
+              Greedy
+            </button>
+            <button type="button" class="agent-seg" data-agent="minimax2" title="Minimax, 2 plies">
+              MM-2
+            </button>
+            <button type="button" class="agent-seg" data-agent="minimax4" title="Minimax, 4 plies">
+              MM-4
+            </button>
+            <button type="button" class="agent-seg" data-agent="minimax4ab" title="Minimax, 4 plies with alpha-beta pruning">
+              MM-4AB
+            </button>
+            <button type="button" class="agent-seg" data-agent="" disabled title="Coming soon">
+              6
+            </button>
+            <button type="button" class="agent-seg" data-agent="" disabled title="Coming soon">
+              7
+            </button>
+            <button type="button" class="agent-seg" data-agent="" disabled title="Coming soon">
+              8
+            </button>
+          </div>
+        </div>
+
+        <div id="ava-agent-wrap" class="setup-section is-hidden">
+          <h2 class="setup-section-title">Agent vs agent</h2>
+          <p class="setup-hint">
+            Pick an engine for each side. The device will play both automatically so you can watch
+            or compare bots.
+          </p>
+          <div class="agent-row">
+            <div class="agent-row-label">Red</div>
+            <div class="agent-bar" data-ava-side="red" role="group" aria-label="Red agent">
+              <button type="button" class="agent-seg is-active" data-agent="greedy">Greedy</button>
+              <button type="button" class="agent-seg" data-agent="minimax2" title="Minimax, 2 plies">
+                MM-2
+              </button>
+              <button type="button" class="agent-seg" data-agent="minimax4" title="Minimax, 4 plies">
+                MM-4
+              </button>
+              <button
+                type="button"
+                class="agent-seg"
+                data-agent="minimax4ab"
+                title="Minimax, 4 plies with alpha-beta pruning"
+              >
+                MM-4AB
+              </button>
+            </div>
+          </div>
+          <div class="agent-row">
+            <div class="agent-row-label">Blue</div>
+            <div class="agent-bar" data-ava-side="blue" role="group" aria-label="Blue agent">
+              <button type="button" class="agent-seg is-active" data-agent="greedy">Greedy</button>
+              <button type="button" class="agent-seg" data-agent="minimax2" title="Minimax, 2 plies">
+                MM-2
+              </button>
+              <button type="button" class="agent-seg" data-agent="minimax4" title="Minimax, 4 plies">
+                MM-4
+              </button>
+              <button
+                type="button"
+                class="agent-seg"
+                data-agent="minimax4ab"
+                title="Minimax, 4 plies with alpha-beta pruning"
+              >
+                MM-4AB
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="side-section" class="setup-section">
+          <h2 class="setup-section-title">Side</h2>
+          <div class="side-pick">
+            <button type="button" class="side-btn" data-side="red">Red</button>
+            <button type="button" class="side-btn is-active" data-side="random">
+              Random
+            </button>
+            <button type="button" class="side-btn" data-side="blue">Blue</button>
+          </div>
+        </div>
+
+        <button type="button" id="btn-play" class="setup-play">
+          <span class="setup-play-icon" aria-hidden="true">⚙</span>
+          <span id="btn-play-label">Start pass &amp; play</span>
+        </button>
+        <button type="button" id="btn-show-leaderboard" class="btn-text" style="margin-top: 1rem; display: block;">View Leaderboard</button>
+      </div>
+
+      <div class="setup-card is-hidden" id="leaderboard-card">
+        <h1 class="setup-title">Global Leaderboard</h1>
+        <div style="overflow-x: auto; margin-top: 1rem; border: 1px solid var(--border); border-radius: 8px;">
+          <table class="leaderboard-table" style="width: 100%; border-collapse: collapse;">
+            <thead style="background: var(--surface-muted); text-align: left; font-size: 0.85rem; color: var(--muted);">
+              <tr>
+                <th style="padding: 0.75rem;">Date</th>
+                <th style="padding: 0.75rem;">Mode</th>
+                <th style="padding: 0.75rem;">Winner</th>
+                <th style="padding: 0.75rem;">Loser</th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body" style="font-size: 0.9rem;">
+              <tr><td colspan="4" style="padding: 0.75rem; text-align: center;">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <button type="button" id="btn-hide-leaderboard" class="setup-play" style="margin-top: 1.5rem;">
+          <span class="setup-play-icon" aria-hidden="true">←</span>
+          <span>Back to Setup</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="game-screen" class="game-screen is-hidden">
+      <div class="app">
+        <header class="header">
+          <h1>Jungle (斗兽棋)</h1>
+          <p class="subtitle" id="gameSubtitle">Pass and play — two humans, one device</p>
+        </header>
+
+        <div class="layout">
+          <aside class="sidebar sidebar--legend" aria-label="Rules and piece reference">
+            <section class="legend">
+              <h2>Pieces (strongest → weakest)</h2>
+              <p>
+                <span class="pill rank-8">8 Elephant</span>
+                <span class="pill rank-7">7 Lion</span>
+                <span class="pill rank-6">6 Tiger</span>
+                <span class="pill rank-5">5 Leopard</span>
+                <span class="pill rank-4">4 Wolf</span>
+                <span class="pill rank-3">3 Dog</span>
+                <span class="pill rank-2">2 Cat</span>
+                <span class="pill rank-1">1 Rat</span>
+              </p>
+              <details class="rules-dropdown">
+                <summary class="rules-dropdown-summary">Rules</summary>
+                <ul class="rules-hint rules-dropdown-list">
+                  <li>Rat beats Elephant; Elephant cannot capture Rat.</li>
+                  <li>
+                    Traps sit beside each den (three squares); on an
+                    <em>opponent</em> trap you have no rank — any enemy can capture you.
+                  </li>
+                  <li>You may not enter your own den. Enter the opponent’s den to win.</li>
+                  <li>
+                    Rats may swim; only Rats may enter water. Lions and Tigers may jump
+                    across a straight run of water if no Rat blocks the river.
+                  </li>
+                  <li>
+                    If the same position (board and side to move, including after passes) would
+                    happen a third time, the player to move cannot choose that move; they must
+                    vary (or pass if allowed).
+                  </li>
+                </ul>
+              </details>
+            </section>
+          </aside>
+
+          <div class="play-area">
+            <section class="status" aria-live="polite">
+              <div class="message" id="message"></div>
+            </section>
+
+            <div class="board-wrap">
+              <div id="board" class="board" role="grid" aria-label="Jungle game board"></div>
+            </div>
+          </div>
+
+          <aside class="sidebar sidebar--tools" aria-label="Clocks and game actions">
+            <section class="match-panel" id="matchPanel" aria-label="Clocks and match actions">
+              <div class="sidebar-clock sidebar-clock--blue" id="clockBlueWrap">
+                <span class="sidebar-clock-label">Blue</span>
+                <span class="sidebar-clock-time" id="clockBlueDisplay">—</span>
+              </div>
+              <div class="match-panel-card">
+                <div class="match-panel-meta" id="matchTimeControlLabel">—</div>
+                <button type="button" id="btnResign" class="match-btn match-btn-ghost" hidden>
+                  Resign
+                </button>
+                <div class="match-result" id="matchResultBlock" hidden>
+                  <div class="match-session-score" id="matchSessionScore"></div>
+                  <p class="match-end-reason" id="matchEndReason" role="status"></p>
+                </div>
+                <button type="button" id="btnRematch" class="match-btn match-btn-primary">
+                  Rematch
+                </button>
+                <button type="button" id="btnNewOpponent" class="match-btn match-btn-ghost">
+                  New opponent
+                </button>
+              </div>
+              <div class="sidebar-clock sidebar-clock--red" id="clockRedWrap">
+                <span class="sidebar-clock-label">Red</span>
+                <span class="sidebar-clock-time" id="clockRedDisplay">—</span>
+              </div>
+              <div
+                class="online-sidebar-status"
+                id="onlineSidebarStatus"
+                role="status"
+                aria-live="polite"
+                hidden
+              ></div>
+              <div id="chat-panel" class="chat-panel" hidden>
+                <div class="chat-header">
+                  <div class="chat-tab is-active">Chat room</div>
+                </div>
+                <div class="chat-messages" id="chat-messages"></div>
+                <div class="chat-input-wrap">
+                  <input type="text" id="chat-input" class="chat-input" placeholder="Please be nice in the chat!" autocomplete="off" maxlength="200" />
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </div>
+    <script src="js/rules.js"></script>
+    <script src="js/agents.js"></script>
+    <script src="js/online.js"></script>
+    <script src="js/game.js"></script>
+  </body>
+</html>
