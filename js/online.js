@@ -1,5 +1,5 @@
 /**
- * Online lobby: REST + WebSocket helpers (expects FastAPI server from /server).
+ * Online lobby: REST + WebSocket helpers (expects the Spring Boot server from /server-java).
  */
 (function () {
   function readApiBase() {
@@ -28,7 +28,7 @@
       /failed to fetch|networkerror|load failed|fetch.*network/i.test(msg)
     ) {
       return new Error(
-        `Cannot reach ${base}. Start the API in a separate terminal: cd server → uvicorn main:app --host 127.0.0.1 --port 8000 (then open http://127.0.0.1:8000/docs to verify).`,
+        `Cannot reach ${base}. Start the API in a separate terminal: cd server-java → mvn spring-boot:run (serves on port 8000; open http://127.0.0.1:8000/api/health to verify).`,
       );
     }
     return err instanceof Error ? err : new Error(msg);
