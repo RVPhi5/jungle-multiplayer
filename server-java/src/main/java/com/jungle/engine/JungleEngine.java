@@ -8,7 +8,7 @@ import java.util.Set;
 
 /**
  * Jungle rules engine — authoritative copy of js/rules.js logic for the API,
- * translated from the Python engine.py. State shape matches the client:
+ * State shape matches the client:
  * board[r][c] is null or a {side, rank} Piece.
  */
 public final class JungleEngine {
@@ -303,7 +303,7 @@ public final class JungleEngine {
     }
 
     public static GameState stateAfterPass(GameState st) {
-        // Shares the board reference (read-only in the paths that use it), matching Python.
+        // Shares the board reference — read-only in the paths that use it.
         return new GameState(st.board, st.turn.equals(SIDE_RED) ? SIDE_BLUE : SIDE_RED, st.winner);
     }
 
@@ -384,7 +384,8 @@ public final class JungleEngine {
             return new PlayerMoveResult(state, mr.error, null);
         }
         state.copyFrom(mr.state);
-        state.winReason = null; // mirror Python's unconditional pop("win_reason")
+        // Clear any reason carried over from the move; only resign reports a win_reason.
+        state.winReason = null;
         if (state.winner == null) {
             notePosition(state, repetition);
             String sk = resolveNoMovePasses(state, repetition);

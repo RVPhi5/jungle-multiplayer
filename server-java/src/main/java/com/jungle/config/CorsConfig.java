@@ -4,7 +4,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/** Allow the static front end (served from anywhere) to call the API, matching the Python CORS setup. */
+/** Allow the static front end (served from anywhere) to call the API. */
 @Configuration
 public class CorsConfig implements WebMvcConfigurer {
     @Override

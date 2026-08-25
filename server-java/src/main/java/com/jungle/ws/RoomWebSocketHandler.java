@@ -19,8 +19,8 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Live-move socket. Mirrors the FastAPI websocket_room handler: token auth, a
- * welcome frame, then chat / resign / move messages, all synchronised per room.
+ * Live-move socket: token auth, a welcome frame, then chat / resign / move
+ * messages, all synchronised per room.
  */
 @Component
 public class RoomWebSocketHandler extends TextWebSocketHandler {
@@ -188,7 +188,7 @@ public class RoomWebSocketHandler extends TextWebSocketHandler {
             try {
                 sendRaw(s, text);
             } catch (Exception ignored) {
-                // drop broken sockets silently, like the Python broadcast loop
+                // drop broken sockets silently rather than aborting the broadcast
             }
         }
     }

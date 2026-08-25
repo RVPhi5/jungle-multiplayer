@@ -1,14 +1,13 @@
 # Jungle API — Spring Boot
 
-Java/Spring Boot port of the original FastAPI backend (`../server`). Same wire
-protocol, so the vanilla-JS front end works against it **unchanged**.
+The authoritative backend for online play: REST for rooms and the leaderboard,
+a raw WebSocket for live moves. The vanilla-JS front end in the project root
+talks to it directly — there is no build step on the client side.
 
 ## Requirements
 
 - **JDK 17+** (the machine's default `java` may be older — check `java -version`)
 - **Maven 3.9+** (`mvn -version`)
-
-The original ran on Python; this one needs a JDK 17+ and Maven instead.
 
 ## Run
 
@@ -17,14 +16,15 @@ cd server-java
 mvn spring-boot:run
 ```
 
-Serves on **http://127.0.0.1:8000** (same port the FastAPI server used, so the
-client's default API base needs no change). Verify:
+Serves on **http://127.0.0.1:8000**, which is the client's default API base.
+Verify:
 
 ```bash
 curl http://127.0.0.1:8000/api/health      # -> {"ok":true}
 ```
 
-Then open `../index.html` in a browser and play an Online game as before.
+Then serve the project root over HTTP (`python -m http.server 8080` from the
+root) and open http://127.0.0.1:8080 to play an Online game.
 
 Build a runnable jar instead:
 
@@ -33,7 +33,7 @@ mvn clean package
 java -jar target/jungle-api-0.1.0.jar
 ```
 
-## What it exposes (identical to the Python API)
+## What it exposes
 
 REST:
 
@@ -50,6 +50,9 @@ WebSocket: `ws://127.0.0.1:8000/ws/rooms/{room_id}?token=`
 - server → client: `welcome`, `state` (with optional `draw_kind`), `chat`, `error`
 - client → server: `move` (`from_r/from_c/to_r/to_c`), `chat` (`text`), `resign`
 
+Close codes on a rejected socket: `4401` missing token, `4403` bad token,
+`4404` unknown room.
+
 JSON uses snake_case field names to match the client (`room_id`, `win_reason`,
 `from_r`, `winner_side`, …), configured via `spring.jackson.property-naming-strategy`.
 
@@ -61,7 +64,7 @@ server-java/
 └── src/main/
     ├── java/com/jungle/
     │   ├── JungleApplication.java        # entry point
-    │   ├── engine/                        # rules engine (port of server/engine.py)
+    │   ├── engine/                        # server-side rules engine
     │   │   ├── JungleEngine.java
     │   │   ├── GameState.java  Piece.java
     │   │   └── MoveResult.java  PlayerMoveResult.java
@@ -76,14 +79,13 @@ server-java/
 ## Persistence
 
 Leaderboard rows go to a file-based **H2** database (`server-java/jungle_api.mv.db`),
-created on first run. The Python version used a SQLite file (`jungle_api.db`); both
-are local, single-file, and not committed. Rooms and live game state are in-memory
-and reset on restart, exactly as before.
+created on first run and not committed. Rooms and live game state are in-memory
+and reset on restart.
 
 ## Notes
 
 - Uses **raw** Spring WebSocket (not STOMP/SockJS) because the client sends bare
-  JSON frames — this keeps the front end untouched.
-- Per-room concurrency uses a `ReentrantLock` held around each move/resign, the
-  direct analogue of the Python `asyncio.Lock`.
-```
+  JSON frames.
+- Per-room concurrency uses a `ReentrantLock` held around each move and resign,
+  so two clients cannot interleave writes to the same game state.
+- CORS is open to all origins for local development.
